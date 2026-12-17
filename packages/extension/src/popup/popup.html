@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>Security Board</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; width: 260px; margin: 0; padding: 16px; color: #14202e; background: #fff; }
+      h1 { font-size: 16px; margin: 0 0 12px; }
+      dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 0 12px; }
+      dd { margin: 0; font-weight: 700; text-align: right; }
+      a { color: #14427a; }
+    </style>
+  </head>
+  <body>
+    <h1>Security Board</h1>
+    <dl>
+      <dt>Punti</dt><dd id="punti">…</dd>
+      <dt>Giorni di fila</dt><dd id="streak">…</dd>
+      <dt>Postura di sicurezza</dt><dd id="postura">…</dd>
+    </dl>
+    <a id="app" target="_blank" rel="noopener">Apri la Security Board</a>
+    <script src="popup.js"></script>
+  </body>
+</html>

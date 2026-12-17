@@ -1,0 +1,8 @@
+{
+  "name": "@sb/extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.ts" },
+  "dependencies": { "@sb/core": "1.0.0" }
+}

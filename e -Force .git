@@ -1,0 +1,45 @@
+395ce27 | Michele Lauriola <mikelino@Mac.Home> | fix(core): condizionale legata alla singola frase; più modi di invitare a telefonare
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+de17c7d | Michele Lauriola <mikelino@Mac.Home> | fix(core): la frase condizionale non nasconde un falso virus con esca
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+7a27d16 | Michele Lauriola <mikelino@Mac.Home> | fix(core): niente esenzione generica per suffisso; Win+R e falso virus tornano sufficienti da soli
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+b7c71da | Michele Lauriola <mikelino@Mac.Home> | fix: correzioni dalla revisione finale (falsi allarmi phishing, fiducia per tipo, password comparsa dopo, classifica, traccianti, invio dei moduli)
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+d86a0ca | Michele Lauriola <mikelino@Mac.Home> | feat: preparazione alla pubblicazione (icone, pacchetto, Docker, informativa, scheda store); fix(ext): script di contenuto da 816 KB a 11 KB
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+1d184ae | Michele Lauriola <mikelino@Mac.Home> | test: percorso end-to-end in Chromium; fix(web): numeri all'italiana; chore: file degli strumenti fuori dal versionamento
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+b80aa7b | Michele Lauriola <mikelino@Mac.Home> | fix(server): tentativi di accesso contati prima della verifica, senza blocco del titolare
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+29ee3d9 | Michele Lauriola <mikelino@Mac.Home> | fix(server): trustProxy limitato a un solo proxy
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+bfaed67 | Michele Lauriola <mikelino@Mac.Home> | feat(web): companion app; fix(server): limite ai tentativi non aggirabile
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+4a82bcb | Michele Lauriola <mikelino@Mac.Home> | feat(server): account, sincronizzazione, classifica, GDPR; fix(ext): cookie, falso allarme e rimozione dell'avviso
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+5a1f582 | Michele Lauriola <mikelino@Mac.Home> | feat(ext): archivio cifrato, rilevamento, avvisi, cookie, lista minacce, ponte e popup
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+6f48347 | Michele Lauriola <mikelino@Mac.Home> | feat(core): gamification, KPI, avvisi polimorfici, moduli e flusso di reazione
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+9bffda1 | Michele Lauriola <mikelino@Mac.Home> | feat(core): analizzatore euristico
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+6334fff | Michele Lauriola <mikelino@Mac.Home> | chore: scheletro monorepo e tipi core
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+e739212 | Michele Lauriola <mikelino@Mac.Home> | docs: specifiche, design e piano
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+

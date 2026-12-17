@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+*.db
+*.db-*
+.env
+.DS_Store
+.superpowers
+test-results
+playwright-report
+*.tsbuildinfo
+.claude-flow/
+.swarm/
+ruvector.db
+graphify-out/cache/
+graphify-out/.*
