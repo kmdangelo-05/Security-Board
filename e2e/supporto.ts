@@ -63,6 +63,17 @@ export async function avviaAmbiente() {
   const ascolta = (s: Server, porta: number) => new Promise<void>((ok) => s.listen(porta, ok));
   await Promise.all([ascolta(proxy, 4181), ascolta(pagine, PORTA_PAGINE)]);
 
+  // aspetta che il server risponda (al massimo 30 secondi)
+  for (let i = 0; ; i++) {
+    try {
+      await fetch(`http://127.0.0.1:${PORTA_SERVER}/api/me`);
+      break;
+    } catch {
+      if (i === 150) throw new Error(`Il server non risponde:\n${posta}`);
+      await new Promise((ok) => setTimeout(ok, 200));
+    }
+  }
+
   const estensione = join(RADICE, 'packages/extension/dist');
   const browser = await chromium.launchPersistentContext(join(cartella, 'profilo'), {
     channel: 'chromium',
