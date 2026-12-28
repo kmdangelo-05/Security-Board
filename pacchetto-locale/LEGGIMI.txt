@@ -1,0 +1,23 @@
+SECURITY BOARD
+
+PRIMA DI TUTTO
+Estrai lo zip (tasto destro > Estrai tutto) e metti la cartella dove vuoi tenerla.
+Serve Google Chrome.
+
+SOLO LA PRIMA VOLTA: aggiungi l'estensione
+1. In Chrome scrivi nella barra degli indirizzi:  chrome://extensions
+2. In alto a destra attiva "Modalita sviluppatore".
+3. Premi "Carica estensione non pacchettizzata".
+4. Scegli la cartella "estensione" che trovi qui.
+Non spostare ne cancellare la cartella dopo: Chrome la legge da li.
+
+OGNI VOLTA
+Doppio clic su "Avvia Security Board". Si apre Chrome con l'app.
+Se Windows chiede conferma, premi "Apri".
+Gli avvisi mentre navighi funzionano anche senza avviare niente.
+
+Il tuo account
+Si crea dalla pagina che si apre. Nessuna email viene spedita: la conferma
+si apre da sola. Account e punti restano solo su questo computer.
+
+Per spegnere: doppio clic su "Chiudi Security Board" (o riavvia il computer).
