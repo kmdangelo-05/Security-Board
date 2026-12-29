@@ -60,15 +60,34 @@ function AreaPersonale({ utente, uscito }: { utente: Utente; uscito: () => void 
     if (!r.ok) return setStato('ASSENTE');
     setRiepilogo(r.dati);
     setStato('pronto');
+    return r.dati;
   }, []);
+
+  // se sul server la condivisione è attiva ma questo browser non la sa (estensione reinstallata),
+  // si riattiva da sola: l'estensione rilegge i dati dal database
+  const ripristina = useCallback(async () => {
+    const dati = await ricarica();
+    if (!dati) return;
+    if (!dati.syncAttiva) {
+      try {
+        if (!(await api.statoSync()).attiva) return;
+        const { token } = await api.creaTokenSync();
+        if (!(await chiediEstensione({ tipo: 'ATTIVA_SYNC', token })).ok) return;
+      } catch {
+        return; // si ritenta alla prossima visita
+      }
+    }
+    // il dialogo con il server dura qualche secondo: poi si rilegge
+    for (const attesa of [1500, 5000]) setTimeout(() => void ricarica(), attesa);
+  }, [ricarica]);
 
   const collega = useCallback(
     async (azzera: boolean) => {
       const r = await chiediEstensione({ tipo: 'COLLEGA_ACCOUNT', idUtente: utente.id, azzera });
-      if (r.ok) await ricarica();
+      if (r.ok) await ripristina();
       else setStato(r.errore === 'ACCOUNT_DIVERSO' ? 'ACCOUNT_DIVERSO' : 'ASSENTE');
     },
-    [utente.id, ricarica],
+    [utente.id, ripristina],
   );
 
   useEffect(() => {
@@ -142,11 +161,11 @@ function AreaPersonale({ utente, uscito }: { utente: Utente; uscito: () => void 
         {stato === 'pronto' && riepilogo && (
           <Routes>
             <Route index element={<Dashboard riepilogo={riepilogo} />} />
-            <Route path="missioni" element={<Missioni completate={riepilogo.missioniCompletate} ricarica={ricarica} />} />
+            <Route path="missioni" element={<Missioni completate={riepilogo.missioniCompletate} ricarica={async () => void (await ricarica())} />} />
             <Route path="classifica" element={<Classifica modalita={riepilogo.modalita} condivide={riepilogo.syncAttiva} />} />
             <Route
               path="impostazioni"
-              element={<Impostazioni riepilogo={riepilogo} ricarica={ricarica} cancellato={uscito} />}
+              element={<Impostazioni riepilogo={riepilogo} ricarica={async () => void (await ricarica())} cancellato={uscito} />}
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

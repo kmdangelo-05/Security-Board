@@ -43,6 +43,7 @@ export function Impostazioni({ riepilogo: r, ricarica, cancellato }: Props) {
           await api.revocaSync();
           throw new Error(MUTA);
         }
+        setTimeout(() => void ricarica(), 2500); // il tempo di rileggere dal server
         return 'Condivisione attivata.';
       }
       // prima si ferma l'invio dal browser, poi si cancellano i dati sul server
@@ -101,7 +102,7 @@ export function Impostazioni({ riepilogo: r, ricarica, cancellato }: Props) {
         <legend>Dati sul server</legend>
         <label className="spunta">
           <input type="checkbox" checked={r.syncAttiva} onChange={(e) => condivisione(e.target.checked)} />
-          Condividi punteggio, giorni di fila e medie settimanali
+          Condividi punteggio, giorni di fila, missioni, badge e medie settimanali
         </label>
         <p className="nota">
           Serve per la classifica. Gli indirizzi e le pagine che visiti non vengono mai inviati. <Link to="/privacy">Informativa</Link>

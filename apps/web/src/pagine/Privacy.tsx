@@ -12,7 +12,7 @@ export function Privacy() {
       <h2>Arrivano al server</h2>
       <p>
         Per l’account: email, pseudonimo e un’impronta della password. Solo se attivi la condivisione: punteggio, giorni di fila,
-        modalità e medie settimanali dei tempi di reazione.
+        ultimo giorno di attività, missioni completate, badge, modalità e medie settimanali dei tempi di reazione.
       </p>
       <h2>Cosa scarica l’estensione</h2>
       <p>

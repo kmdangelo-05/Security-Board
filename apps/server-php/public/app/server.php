@@ -84,12 +84,13 @@ function soloCampi(array $dati, array $campi): bool
 }
 
 /** Legge il corpo JSON e accetta esattamente i campi previsti. */
-function corpo(array $campi): array
+function corpo(array $campi, array $facoltativi = []): array
 {
     $testo = (string) file_get_contents('php://input', false, null, 0, 16385);
     if (strlen($testo) > 16384) throw new Esito(413, 'Richiesta non valida.');
     $dati = json_decode($testo, true, 8);
-    esige(is_array($dati) && soloCampi($dati, $campi));
+    esige(is_array($dati));
+    esige(soloCampi($dati, array_merge($campi, array_values(array_intersect($facoltativi, array_keys($dati))))));
     return $dati;
 }
 
@@ -219,6 +220,26 @@ function accesso(PDO $db, array $config): void
     rispondi(200, ['id' => $u['id'], 'email' => $email, 'pseudonimo' => $u['pseudonimo']]);
 }
 
+// l'estensione rilegge punti e serie prima del primo invio; 204 se non c'è ancora nulla
+function recupera(PDO $db): void
+{
+    $intestazione = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    $riga = preg_match('/^Bearer ([\w-]+)\z/', $intestazione, $m)
+        ? uno($db, 'SELECT utente FROM sync_token WHERE hash = ?', [impronta($m[1])])
+        : null;
+    if (!$riga) throw new Esito(401, 'Token non valido.');
+    $profilo = uno($db, 'SELECT dati FROM profili WHERE utente = ?', [$riga['utente']]);
+    $dati = uno($db, 'SELECT punti, streak, competitiva FROM punteggi WHERE utente = ?', [$riga['utente']]);
+    if (!$dati) {
+        rispondi(204);
+        return;
+    }
+    rispondi(200, [
+        'punti' => (int) $dati['punti'], 'streak' => (int) $dati['streak'], 'competitiva' => (bool) $dati['competitiva'],
+        'profilo' => $profilo ? json_decode($profilo['dati'], true) : null,
+    ]);
+}
+
 function sincronizza(PDO $db): void
 {
     $intestazione = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
@@ -227,7 +248,8 @@ function sincronizza(PDO $db): void
         : null;
     if (!$riga) throw new Esito(401, 'Token non valido.');
 
-    $d = corpo(['punti', 'streak', 'competitiva', 'settimane']);
+    // profilo è facoltativo: le estensioni precedenti non lo inviano
+    $d = corpo(['punti', 'streak', 'competitiva', 'settimane'], ['profilo']);
     $intero = fn (mixed $v) => is_int($v) && $v >= 0 && $v <= 2147483647;
     $numero = fn (mixed $v, float $max) => $v === null || ((is_int($v) || is_float($v)) && $v >= 0 && $v <= $max);
     esige($intero($d['punti']) && $intero($d['streak']) && is_bool($d['competitiva']));
@@ -239,7 +261,20 @@ function sincronizza(PDO $db): void
         esige($numero($s['tassoRecidiva'], 1) && $intero($s['n']));
     }
 
+    $p = $d['profilo'] ?? null;
+    if ($p !== null) {
+        esige(is_array($p) && soloCampi($p, ['missioni', 'badge', 'ultimoGiorno', 'penalita']) && is_bool($p['penalita']));
+        foreach (['missioni', 'badge'] as $campo) {
+            esige(is_array($p[$campo]) && array_is_list($p[$campo]) && count($p[$campo]) <= 40);
+            foreach ($p[$campo] as $v) testo($v, 40);
+        }
+        esige($p['ultimoGiorno'] === null
+            || (is_string($p['ultimoGiorno']) && preg_match('/^\d{4}-\d{2}-\d{2}\z/', $p['ultimoGiorno']) === 1));
+    }
+
     $utente = $riga['utente'];
+    // fuori dalla transazione: al primo uso la tabella viene creata
+    uno($db, 'SELECT 1 FROM profili WHERE utente = ?', [$utente]);
     $adesso = time();
     $db->beginTransaction();
     $prima = uno($db, 'SELECT rif_punti, rif_quando FROM punteggi WHERE utente = ? FOR UPDATE', [$utente]);
@@ -259,6 +294,7 @@ function sincronizza(PDO $db): void
     foreach ($d['settimane'] as $s)
         q($db, 'REPLACE INTO metriche VALUES (?, ?, ?, ?, ?, ?)',
             [$utente, $s['settimana'], $s['mtvdMedioSec'], $s['mdaMedioSec'], $s['tassoRecidiva'], $s['n']]);
+    if ($p !== null) q($db, 'REPLACE INTO profili VALUES (?, ?)', [$utente, json_encode($p)]);
     $db->commit();
     rispondi(204);
 }
@@ -281,6 +317,7 @@ function esporta(PDO $db): void
     rispondi(200, [
         'account' => ['email' => $u['email'], 'pseudonimo' => $u['pseudonimo'], 'creato' => $creato],
         'punteggio' => uno($db, 'SELECT punti, streak, competitiva FROM punteggi WHERE utente = ?', [$u['id']]),
+        'profilo' => uno($db, 'SELECT dati FROM profili WHERE utente = ?', [$u['id']])['dati'] ?? null,
         'metriche' => q($db, 'SELECT settimana, mtvd, mda, recidiva, n FROM metriche WHERE utente = ?', [$u['id']])->fetchAll(),
     ]);
 }
@@ -339,8 +376,15 @@ function instrada(PDO $db, array $config, string $metodo, string $percorso): voi
         case 'POST /api/sync/revoca':
             // revoca del consenso: si cancellano anche i dati già inviati
             $u = sessione($db);
-            foreach (['sync_token', 'punteggi', 'metriche'] as $tabella) q($db, "DELETE FROM $tabella WHERE utente = ?", [$u['id']]);
+            foreach (['sync_token', 'punteggi', 'metriche', 'profili'] as $tabella) q($db, "DELETE FROM $tabella WHERE utente = ?", [$u['id']]);
             rispondi(204);
+            return;
+        case 'GET /api/sync/stato':
+            $u = sessione($db);
+            rispondi(200, ['attiva' => uno($db, 'SELECT 1 FROM sync_token WHERE utente = ?', [$u['id']]) !== null]);
+            return;
+        case 'GET /api/sync':
+            recupera($db);
             return;
         case 'POST /api/sync':
             sincronizza($db);

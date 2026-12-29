@@ -27,8 +27,29 @@ export function rotteSync(app: FastifyInstance, c: Contesto): void {
   app.post('/api/sync/revoca', async (req, risposta) => {
     const u = richiediSessione(c, req, risposta);
     if (!u) return risposta;
-    for (const tabella of ['sync_token', 'punteggi', 'metriche']) db.prepare(`DELETE FROM ${tabella} WHERE utente = ?`).run(u.id);
+    for (const tabella of ['sync_token', 'punteggi', 'metriche', 'profili']) db.prepare(`DELETE FROM ${tabella} WHERE utente = ?`).run(u.id);
     return risposta.code(204).send();
+  });
+
+  app.get('/api/sync/stato', async (req, risposta) => {
+    const u = richiediSessione(c, req, risposta);
+    if (!u) return risposta;
+    return { attiva: !!db.prepare('SELECT 1 FROM sync_token WHERE utente = ?').get(u.id) };
+  });
+
+  // l'estensione rilegge i progressi prima del primo invio; 204 se non c'è ancora nulla
+  app.get('/api/sync', async (req, risposta) => {
+    const token = /^Bearer ([\w-]+)$/.exec(req.headers.authorization ?? '')?.[1];
+    const riga = token
+      ? (db.prepare('SELECT utente FROM sync_token WHERE hash = ?').get(impronta(token)) as { utente: string } | undefined)
+      : undefined;
+    if (!riga) return risposta.code(401).send({ messaggio: 'Token non valido.' });
+    const dati = db.prepare('SELECT punti, streak, competitiva FROM punteggi WHERE utente = ?').get(riga.utente) as
+      | { punti: number; streak: number; competitiva: number }
+      | undefined;
+    if (!dati) return risposta.code(204).send();
+    const profilo = db.prepare('SELECT dati FROM profili WHERE utente = ?').get(riga.utente) as { dati: string } | undefined;
+    return { ...dati, competitiva: !!dati.competitiva, profilo: profilo ? JSON.parse(profilo.dati) : null };
   });
 
   app.post('/api/sync', async (req, risposta) => {
@@ -54,6 +75,7 @@ export function rotteSync(app: FastifyInstance, c: Contesto): void {
       nuovoRiferimento ? d.punti : prima.rif_punti,
       nuovoRiferimento ? adesso : prima.rif_quando,
     );
+    if (d.profilo) db.prepare('INSERT OR REPLACE INTO profili VALUES (?, ?)').run(riga.utente, JSON.stringify(d.profilo));
     const metrica = db.prepare('INSERT OR REPLACE INTO metriche VALUES (?, ?, ?, ?, ?, ?)');
     for (const s of d.settimane) metrica.run(riga.utente, s.settimana, s.mtvdMedioSec, s.mdaMedioSec, s.tassoRecidiva, s.n);
     return risposta.code(204).send();

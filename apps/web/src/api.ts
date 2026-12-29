@@ -38,6 +38,7 @@ export const api = {
   me: () => chiama<Utente>('GET', '/api/me'),
   recupero: (email: string) => chiama<{ messaggio: string }>('POST', '/api/recupero', { email }),
   reimposta: (token: string, password: string) => chiama('POST', '/api/reimposta', { token, password }),
+  statoSync: () => chiama<{ attiva: boolean }>('GET', '/api/sync/stato'),
   creaTokenSync: () => chiama<{ token: string }>('POST', '/api/sync/token'),
   revocaSync: () => chiama('POST', '/api/sync/revoca'),
   classifica: () => chiama<{ pseudonimo: string; punti: number; streak: number }[]>('GET', '/api/classifica'),

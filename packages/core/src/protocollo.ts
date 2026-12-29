@@ -52,5 +52,14 @@ export const SyncPayload = z.strictObject({
       }),
     )
     .max(12),
+  // quanto serve a ripristinare i progressi dopo una reinstallazione: nessun indirizzo
+  profilo: z
+    .strictObject({
+      missioni: z.array(z.string().max(40)).max(40),
+      badge: z.array(z.string().max(40)).max(40),
+      ultimoGiorno: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+      penalita: z.boolean(),
+    })
+    .optional(),
 });
 export type SyncPayload = z.infer<typeof SyncPayload>;

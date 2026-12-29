@@ -13,6 +13,7 @@ export function rotteAccount(app: FastifyInstance, c: Contesto): void {
     return {
       account: { email: u.email, pseudonimo: u.pseudonimo, creato },
       punteggio: db.prepare('SELECT punti, streak, competitiva FROM punteggi WHERE utente = ?').get(u.id) ?? null,
+      profilo: (db.prepare('SELECT dati FROM profili WHERE utente = ?').get(u.id) as { dati: string } | undefined)?.dati ?? null,
       metriche: db.prepare('SELECT settimana, mtvd, mda, recidiva, n FROM metriche WHERE utente = ?').all(u.id),
     };
   });

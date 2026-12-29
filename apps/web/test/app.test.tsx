@@ -135,3 +135,14 @@ test('condivisione non attivata nel browser: il token sul server viene revocato'
   expect(await screen.findByText(/L’estensione non risponde/)).toBeTruthy();
   expect(f.mock.calls.some((c: any[]) => c[0] === '/api/sync/revoca' && c[1]?.method === 'POST')).toBe(true);
 });
+
+test('estensione reinstallata: se sul server la condivisione è attiva si riattiva da sola', async () => {
+  const f = server(true);
+  f.mockImplementation(async (url: string) =>
+    json(url === '/api/me' ? { id: 'u1', email: 'prova@esempio.it', pseudonimo: 'volpe' }
+      : url === '/api/sync/stato' ? { attiva: true } : { token: 'token-di-prova-123456' }),
+  );
+  const invia = estensione();
+  apri('/');
+  await vi.waitFor(() => expect(invia.mock.calls.some(([, m]) => m.tipo === 'ATTIVA_SYNC')).toBe(true));
+});

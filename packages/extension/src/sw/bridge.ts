@@ -50,8 +50,12 @@ export async function gestisciBridge(richiesta: unknown, origine: string, dip: D
   switch (r.tipo) {
     case 'PING':
       return ok();
-    case 'GET_RIEPILOGO':
-      return ok(riepiloga(await archivio.leggiStato()));
+    case 'GET_RIEPILOGO': {
+      const stato = await archivio.leggiStato();
+      // ogni visita al sito porta sul server i progressi più recenti
+      if (stato.sync.attiva) dip.sincronizza?.();
+      return ok(riepiloga(stato));
+    }
     case 'GET_MISSIONI': {
       const { missioniCompletate } = await archivio.leggiStato();
       return ok(
