@@ -2,7 +2,7 @@
 
 <img src="apps/web/public/mascotte.png" alt="La mascotte di Security Board con uno scudo" width="200" align="right" />
 
-Estensione per Chrome (e Edge, Brave) che avvisa dei rischi mentre si naviga e insegna a riconoscerli con punti, badge e missioni di un minuto. Una web app mostra i propri progressi e, per chi vuole, una classifica.
+Estensione per Chrome, Edge, Brave e Opera GX che avvisa dei rischi mentre si naviga e insegna a riconoscerli con punti, badge e missioni di un minuto. Una web app mostra i propri progressi e, per chi vuole, una classifica. La verifica automatica è in Chromium; l'estensione è stata provata anche su Opera GX nelle sue versioni più recenti. Edge e Brave restano da provare.
 
 L'analisi delle pagine avviene **nel browser**: indirizzi e contenuti non vengono inviati al server.
 
@@ -85,7 +85,7 @@ I due server espongono le stesse rotte: web app ed estensione non sanno quale st
 ### Cosa serve
 
 - [Node.js](https://nodejs.org) 26 o successivo (controlla con `node -v`)
-- Chrome, Edge o Brave
+- Chrome, Edge, Brave o Opera GX
 - Windows, macOS o Linux
 
 ### 1. Scaricare e compilare
@@ -249,7 +249,7 @@ Solo `GET` e `POST`: alcuni hosting rifiutano gli altri metodi. Corpo e risposte
 | `POST /api/reimposta` | token via email | nuova password (link valido 1 ora) |
 | `POST /api/sync/token` | sessione | crea il token di condivisione |
 | `POST /api/sync/revoca` | sessione | disattiva la condivisione e cancella i dati inviati |
-| `POST /api/sync` | `Bearer` token | l'estensione invia punti e medie settimanali |
+| `POST /api/sync` | `Bearer` token | l'estensione invia punti, medie settimanali e profilo progressi |
 | `GET /api/classifica` | sessione | primi 20 |
 | `GET /api/account/esporta` | sessione | tutti i propri dati |
 | `POST /api/account/cancella` | sessione e password | elimina l'account |
@@ -258,7 +258,7 @@ Solo `GET` e `POST`: alcuni hosting rifiutano gli altri metodi. Corpo e risposte
 
 **Cosa resta nel browser**, cifrato: punti, serie, badge, missioni, tempi di reazione e impronte SHA-256 dei siti segnati come sicuri. Gli indirizzi visitati non vengono salvati nello storico.
 
-**Cosa arriva al server**: email, pseudonimo e impronta della password; con la condivisione attiva anche punti, serie, modalità e medie settimanali. Nessun indirizzo o contenuto di pagina.
+**Cosa arriva al server**: email, pseudonimo e impronta della password; con la condivisione attiva anche punti, serie, modalità, medie settimanali e un piccolo profilo progressi (missioni completate, badge, ultimo giorno attivo e penalità attiva o no) per ripristinare i progressi dopo una reinstallazione. Nessun indirizzo o contenuto di pagina.
 
 **Protezioni del server**
 
@@ -302,6 +302,8 @@ npm audit
 - In classifica i giorni di fila di chi smette di usare l'estensione restano all'ultimo valore inviato.
 - La cifratura locale non protegge da software malevolo già presente sul computer.
 - Nei siti con suffissi come `co.uk` il confronto tra domini è approssimato.
+- Il server PHP è stato provato anche su Altervista reale e sembra funzionare correttamente. Il Dockerfile è stato provato in locale con Docker il 30 dicembre 2026: immagine costruita, contenitore avviato su 127.0.0.1:3000, web app e API raggiungibili, database nel volume e pagina riaperta dopo il riavvio del contenitore. Il login dentro Docker non è stato provato perché il database era vuoto, SMTP era finto e l'accesso era HTTP locale.
+- Edge e Brave sono previsti ma non ancora provati; Firefox e Safari non sono supportati in questa fase.
 - La classifica e la condivisione dipendono dal server; avvisi e missioni funzionano anche senza.
 
 ## Documentazione
