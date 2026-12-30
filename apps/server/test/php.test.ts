@@ -4,10 +4,12 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-const cerca = (nome: string) =>
-  [...(process.env.PATH ?? '').split(delimiter), '/opt/homebrew/opt/mysql@8.4/bin', '/opt/homebrew/opt/mysql/bin']
-    .map((c) => join(c, nome))
+const cerca = (nome: string) => {
+  const eseguibile = process.platform === 'win32' ? `${nome}.exe` : nome;
+  return [...(process.env.PATH ?? '').split(delimiter), '/opt/homebrew/opt/mysql@8.4/bin', '/opt/homebrew/opt/mysql/bin']
+    .map((c) => join(c, eseguibile))
     .find((p) => existsSync(p));
+};
 const [php, mysqld, mysql] = ['php', 'mysqld', 'mysql'].map(cerca);
 
 const ORIGINE = 'http://127.0.0.1:4790';
