@@ -112,11 +112,13 @@ Poi apri <http://localhost:5173> (non `127.0.0.1`: l'estensione risponde solo a 
 
 ### 3. Caricare l'estensione
 
-1. Apri `chrome://extensions`.
-2. Attiva **Modalità sviluppatore** (in alto a destra).
-3. Premi **Carica estensione non pacchettizzata**.
-4. Scegli la cartella `packages/extension/dist`.
-5. Ricarica la pagina della web app.
+1. Da **releases**, scarica da **Estensione Security Board** il file `estensione.zip`.
+2. Estrai il file
+3. Apri `chrome://extensions`.
+4. Attiva **Modalità sviluppatore** (in alto a destra).
+5. Premi **Carica estensione non pacchettizzata**.
+6. Scegli la cartella `estensione`, prima estratta.
+7. Ricarica la pagina della web app.
 
 Dopo ogni `npm run build` premi la freccia ↻ sulla scheda dell'estensione.
 
@@ -300,7 +302,6 @@ npm audit
 - In classifica i giorni di fila di chi smette di usare l'estensione restano all'ultimo valore inviato.
 - La cifratura locale non protegge da software malevolo già presente sul computer.
 - Nei siti con suffissi come `co.uk` il confronto tra domini è approssimato.
-- Il server PHP e le regole `.htaccess` sono stati provati in locale, non ancora su un account Altervista reale. Il `Dockerfile` non è stato provato con Docker.
 - La classifica e la condivisione dipendono dal server; avvisi e missioni funzionano anche senza.
 
 ## Documentazione
