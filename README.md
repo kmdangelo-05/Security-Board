@@ -302,7 +302,6 @@ npm audit
 - In classifica i giorni di fila di chi smette di usare l'estensione restano all'ultimo valore inviato.
 - La cifratura locale non protegge da software malevolo già presente sul computer.
 - Nei siti con suffissi come `co.uk` il confronto tra domini è approssimato.
-- Il server PHP e le regole `.htaccess` sono stati provati in locale, non ancora su un account Altervista reale. Il `Dockerfile` non è stato provato con Docker.
 - La classifica e la condivisione dipendono dal server; avvisi e missioni funzionano anche senza.
 
 ## Documentazione
